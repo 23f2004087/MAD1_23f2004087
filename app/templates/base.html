@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Trekking Management Application{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #090d16; border-bottom: 1px solid #1e293b;">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-mountain-sun text-warning me-2 fs-4"></i>
+                <span class="fw-bold tracking-wide">Trekking Management</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="topNavbar">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-regular fa-circle-user fs-5 me-2"></i>
+                                <span>{{ current_user.name }}</span>
+                                <span class="badge bg-secondary ms-2 text-capitalize">{{ current_user.role }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown">
+                                {% if current_user.role == 'trekker' %}
+                                    <li><a class="dropdown-menu-item dropdown-item" href="{{ url_for('trekker.profile') }}"><i class="fa-solid fa-user-gear me-2"></i>Edit Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                {% endif %}
+                                <li><a class="dropdown-menu-item dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-warning ms-2" href="{{ url_for('auth.register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Layout -->
+    {% if current_user.is_authenticated and current_user.status == 'active' %}
+        <div class="wrapper">
+            <!-- Sidebar Navigation -->
+            <nav id="sidebar">
+                <div class="sidebar-header text-center">
+                    <h5 class="m-0 fw-bold"><i class="fa-solid fa-compass text-warning me-2"></i>Navigation</h5>
+                </div>
+                <ul class="list-unstyled components">
+                    {% if current_user.role == 'admin' %}
+                        <li class="{% if request.blueprint == 'admin' and request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'admin' and 'treks' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('admin.treks') }}"><i class="fa-solid fa-mountain"></i> Treks</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'admin' and 'staff' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('admin.staff') }}"><i class="fa-solid fa-users-gear"></i> Staff</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'admin' and 'users' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('admin.users') }}"><i class="fa-solid fa-user-group"></i> Users</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'admin' and 'bookings' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('admin.bookings') }}"><i class="fa-solid fa-receipt"></i> Bookings</a>
+                        </li>
+                    {% elif current_user.role == 'staff' %}
+                        <li class="{% if request.blueprint == 'staff' and request.endpoint == 'staff.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('staff.dashboard') }}"><i class="fa-solid fa-gauge"></i> My Dashboard</a>
+                        </li>
+                    {% elif current_user.role == 'trekker' %}
+                        <li class="{% if request.blueprint == 'trekker' and request.endpoint == 'trekker.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('trekker.dashboard') }}"><i class="fa-solid fa-magnifying-glass"></i> Browse Treks</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'trekker' and 'booking' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('trekker.my_bookings') }}"><i class="fa-solid fa-ticket"></i> My Bookings</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'trekker' and 'history' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('trekker.history') }}"><i class="fa-solid fa-history"></i> Trek History</a>
+                        </li>
+                        <li class="{% if request.blueprint == 'trekker' and 'profile' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('trekker.profile') }}"><i class="fa-solid fa-id-card"></i> Profile</a>
+                        </li>
+                    {% endif %}
+                    <li>
+                        <a href="{{ url_for('auth.logout') }}" class="text-danger"><i class="fa-solid fa-power-off text-danger"></i> Logout</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Page Content -->
+            <div id="content" class="p-4 p-md-5 flex-grow-1">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    {% else %}
+        <!-- Simple Full Page Layout for Non-logged-in / Pending / Blacklisted users -->
+        <div class="container py-5">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block full_content %}{% endblock %}
+        </div>
+    {% endif %}
+
+    <footer class="py-4 text-center">
+        <div class="container text-muted small">
+            &copy; 2026 Trekking Management Application. Built for Adventure Organizers. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

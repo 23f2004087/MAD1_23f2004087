@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Trekking Management{% endblock %}
+
+{% block full_content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5">
+        <div class="card shadow border-0 p-4" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-mountain-sun text-success fs-1 mb-2"></i>
+                    <h3 class="fw-bold text-dark">Welcome Back</h3>
+                    <p class="text-secondary small">Please enter your credentials to login</p>
+                </div>
+                
+                <form action="{{ url_for('auth.login') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-envelope text-secondary"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="name@example.com">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-lock text-secondary"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check d-flex justify-content-between">
+                        <div>
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label text-secondary small" for="remember">Remember me</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5 rounded-3 mb-3">Login</button>
+                </form>
+                
+                <div class="text-center pt-2 border-top">
+                    <p class="text-secondary small mb-0">Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-success fw-semibold">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

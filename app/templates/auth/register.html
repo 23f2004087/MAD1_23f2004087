@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Trekking Management{% endblock %}
+
+{% block full_content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-6">
+        <div class="card shadow border-0 p-4" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-compass text-success fs-1 mb-2"></i>
+                    <h3 class="fw-bold text-dark">Create Account</h3>
+                    <p class="text-secondary small">Start your adventure journey today</p>
+                </div>
+                
+                <form action="{{ url_for('auth.register') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-user text-secondary"></i></span>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="John Doe">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-envelope text-secondary"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="name@example.com">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label fw-semibold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-lock text-secondary"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-lock text-secondary"></i></span>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="••••••••">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="contact" class="form-label fw-semibold">Contact Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-phone text-secondary"></i></span>
+                            <input type="text" class="form-control" id="contact" name="contact" placeholder="9876543210">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="role" class="form-label fw-semibold">I am a</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="" disabled selected>-- Select Role --</option>
+                            <option value="trekker">User / Trekker (Self-register & book immediately)</option>
+                            <option value="staff">Trek Staff (Requires Admin approval)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5 rounded-3 mb-3">Register</button>
+                </form>
+                
+                <div class="text-center pt-2 border-top">
+                    <p class="text-secondary small mb-0">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-success fw-semibold">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
