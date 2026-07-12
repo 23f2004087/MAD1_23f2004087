@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Trek - {{ trek.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="fa-solid fa-arrow-left me-1"></i>Back to Dashboard</a>
+    <h2 class="fw-bold text-success"><i class="fa-solid fa-mountain me-2"></i>{{ trek.name }}</h2>
+</div>
+
+<!-- Visual Stepper representing Trek Status -->
+<div class="card custom-card p-4 mb-4">
+    <div class="stepper-container">
+        <div class="step-item completed">
+            <div class="step-icon"><i class="fa-solid fa-circle-plus"></i></div>
+            <div class="step-label">Pending</div>
+        </div>
+        <div class="step-item completed">
+            <div class="step-icon"><i class="fa-solid fa-thumbs-up"></i></div>
+            <div class="step-label">Approved</div>
+        </div>
+        <div class="step-item {% if trek.status in ['Open', 'Started', 'Completed'] %}completed{% elif trek.status == 'Closed' %}active{% endif %}">
+            <div class="step-icon">
+                {% if trek.status == 'Closed' %}
+                    <i class="fa-solid fa-lock"></i>
+                {% else %}
+                    <i class="fa-solid fa-lock-open"></i>
+                {% endif %}
+            </div>
+            <div class="step-label">Open / Closed</div>
+        </div>
+        <div class="step-item {% if trek.status in ['Started', 'Completed'] %}completed{% elif trek.status == 'Started' %}active{% endif %}">
+            <div class="step-icon"><i class="fa-solid fa-person-hiking"></i></div>
+            <div class="step-label">Started</div>
+        </div>
+        <div class="step-item {% if trek.status == 'Completed' %}completed{% endif %}">
+            <div class="step-icon"><i class="fa-solid fa-flag-checkered"></i></div>
+            <div class="step-label">Completed</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Trek Information Panel -->
+    <div class="col-lg-5 mb-4">
+        <div class="card custom-card h-100">
+            <div class="card-header custom-card-header bg-white">
+                <h5 class="m-0 fw-bold"><i class="fa-solid fa-circle-info text-secondary me-2"></i>Trek Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless align-middle">
+                    <tbody>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">Location:</td>
+                            <td class="fw-bold py-2"><i class="fa-solid fa-location-dot text-danger me-1"></i>{{ trek.location }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">Duration:</td>
+                            <td class="fw-bold py-2">{{ trek.duration_days }} Days</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">Start Date:</td>
+                            <td class="fw-bold py-2"><i class="fa-regular fa-calendar-days me-1"></i>{{ trek.start_date.strftime('%d %b %Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">End Date:</td>
+                            <td class="fw-bold py-2"><i class="fa-regular fa-calendar-days me-1"></i>{{ trek.end_date.strftime('%d %b %Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">Total Slots:</td>
+                            <td class="fw-bold py-2">{{ trek.total_slots }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary fw-semibold py-2">Status:</td>
+                            <td class="py-2">
+                                {% if trek.status == 'Open' %}
+                                    <span class="badge bg-success"><i class="fa-solid fa-door-open me-1"></i>Open</span>
+                                {% elif trek.status == 'Closed' %}
+                                    <span class="badge bg-danger"><i class="fa-solid fa-door-closed me-1"></i>Closed</span>
+                                {% elif trek.status == 'Completed' %}
+                                    <span class="badge bg-secondary"><i class="fa-solid fa-flag-checkered me-1"></i>Completed</span>
+                                {% elif trek.status == 'Started' %}
+                                    <span class="badge bg-primary"><i class="fa-solid fa-person-walking-luggage me-1"></i>Started</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">{{ trek.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                {% if trek.status not in ['Completed'] %}
+                    <form action="{{ url_for('staff.manage_trek', trek_id=trek.id) }}" method="POST" class="mt-4 border-top pt-4">
+                        <div class="mb-3">
+                            <label for="available_slots" class="form-label fw-semibold">Update Available Slots</label>
+                            <input type="number" name="available_slots" id="available_slots" class="form-control" value="{{ trek.available_slots }}" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="status" class="form-label fw-semibold">Update Booking Status</label>
+                            <select name="status" id="status" class="form-select" required>
+                                <option value="Open" {% if trek.status == 'Open' %}selected{% endif %}>Open (Bookings Allowed)</option>
+                                <option value="Closed" {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100"><i class="fa-solid fa-floppy-disk me-2"></i>Update Details</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Participants Panel -->
+    <div class="col-lg-7 mb-4">
+        <div class="card custom-card h-100">
+            <div class="card-header custom-card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold"><i class="fa-solid fa-user-group text-secondary me-2"></i>Participants ({{ participants | length }})</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4 py-3">Trekker</th>
+                                <th class="py-3">Email / Phone</th>
+                                <th class="py-3">Booking Date</th>
+                                <th class="px-4 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in participants %}
+                                <tr>
+                                    <td class="px-4 py-3 fw-semibold">{{ booking.user.name }}</td>
+                                    <td>
+                                        <div>{{ booking.user.email }}</div>
+                                        <div class="text-secondary small">{{ booking.user.contact if booking.user.contact else 'No Phone' }}</div>
+                                    </td>
+                                    <td>{{ booking.booking_date.strftime('%d %b %Y') }}</td>
+                                    <td class="px-4 py-3">
+                                        {% if booking.status == 'Booked' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Booked</span>
+                                        {% elif booking.status == 'Completed' %}
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="fa-solid fa-flag-checkered me-1"></i>Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-users-slash fs-1 mb-2"></i>
+                                        <div>No bookings for this trek yet.</div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workflow Control Buttons -->
+{% if trek.status not in ['Completed'] %}
+    <div class="card custom-card p-4 text-center mt-2">
+        <h5 class="fw-bold mb-3"><i class="fa-solid fa-route text-success me-2"></i>Trek Workflow Controls</h5>
+        <p class="text-secondary small">Update the active phase of this trek. Note: Completing a trek completes all active bookings.</p>
+        <div class="d-flex justify-content-center gap-3 mt-2">
+            {% if trek.status != 'Started' %}
+                <form action="{{ url_for('staff.start_trek', trek_id=trek.id) }}" method="POST">
+                    <button type="submit" class="btn btn-primary-custom px-4 py-2"><i class="fa-solid fa-person-walking-luggage me-2"></i>Mark as Started</button>
+                </form>
+            {% endif %}
+            <form action="{{ url_for('staff.complete_trek', trek_id=trek.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to mark this trek as completed? This will mark all bookings as Completed.');">
+                <button type="submit" class="btn btn-accent px-4 py-2"><i class="fa-solid fa-flag-checkered me-2"></i>Mark as Completed</button>
+            </form>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

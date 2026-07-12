@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <h2 class="fw-bold m-0"><i class="fa-solid fa-user-group text-success me-2"></i>Manage Users & Staff</h2>
+    <span class="text-secondary">{{ users | length }} registered users</span>
+</div>
+
+<div class="card custom-card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin.users') }}" class="row g-2">
+            <div class="col-md-10 col-9">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass text-secondary"></i></span>
+                    <input type="text" name="q" class="form-control" placeholder="Search by name, email, or User ID..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-md-2 col-3">
+                <button type="submit" class="btn btn-secondary w-100"><i class="fa-solid fa-filter me-1"></i>Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card custom-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="min-width: 800px;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3">ID</th>
+                        <th class="py-3">Name</th>
+                        <th class="py-3">Email</th>
+                        <th class="py-3">Contact</th>
+                        <th class="py-3">Role</th>
+                        <th class="py-3">Status</th>
+                        <th class="px-4 py-3 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td class="px-4 py-3 fw-bold">#U{{ "%03d" | format(user.id) }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ user.name }}</div>
+                                <div class="text-secondary small">Member since {{ user.created_at.strftime('%b %Y') }}</div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.contact if user.contact else 'N/A' }}</td>
+                            <td>
+                                {% if user.role == 'staff' %}
+                                    <span class="badge bg-gold px-2 py-1"><i class="fa-solid fa-user-tie me-1"></i>Staff</span>
+                                {% else %}
+                                    <span class="badge bg-blue px-2 py-1"><i class="fa-solid fa-person-hiking me-1"></i>Trekker</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.status == 'active' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i>Active</span>
+                                {% elif user.status == 'pending' %}
+                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="fa-solid fa-clock me-1"></i>Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i>Blacklisted</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-end">
+                                <form action="{{ url_for('admin.toggle_user_blacklist', user_id=user.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to toggle blacklist status for this user?');">
+                                    {% if user.status == 'blacklisted' %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-user-check me-1"></i>Reactivate</button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-ban me-1"></i>Blacklist</button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-users-slash fs-1 mb-2"></i>
+                                <div>No users found matching search query.</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

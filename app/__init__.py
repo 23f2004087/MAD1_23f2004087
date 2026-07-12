@@ -18,7 +18,15 @@ def create_app(config_class=Config):
         return User.query.get(int(user_id))
     
     # Register Blueprints
+    from app.auth.routes import auth_bp
+    from app.admin.routes import admin_bp
+    from app.staff.routes import staff_bp
+    from app.trekker.routes import trekker_bp
     
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(admin_bp, url_prefix='/admin')
+    app.register_blueprint(staff_bp, url_prefix='/staff')
+    app.register_blueprint(trekker_bp, url_prefix='/trekker')
     
     # Root redirect
     @app.route('/')

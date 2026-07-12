@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Staff - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold m-0"><i class="fa-solid fa-users-gear text-success me-2"></i>Staff Approvals</h2>
+        <p class="text-secondary m-0">Approve registered staff members or blacklist accounts that violate terms.</p>
+    </div>
+    <a href="{{ url_for('admin.add_staff') }}" class="btn btn-primary-custom px-4 py-2"><i class="fa-solid fa-user-plus me-2"></i>Add New Staff</a>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card custom-card">
+            <div class="card-header custom-card-header bg-white p-0">
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-tabs border-0" id="staffTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active py-3 px-4 fw-bold text-success border-0 border-bottom border-3 border-success" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-pane" type="button" role="tab" aria-controls="pending-pane" aria-selected="true">
+                            Pending Requests <span class="badge bg-warning text-dark ms-2">{{ pending_staff | length }}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-3 px-4 fw-bold text-secondary border-0" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved-pane" type="button" role="tab" aria-controls="approved-pane" aria-selected="false">
+                            Approved Staff <span class="badge bg-secondary ms-2">{{ approved_staff | length }}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link py-3 px-4 fw-bold text-secondary border-0" id="blacklisted-tab" data-bs-toggle="tab" data-bs-target="#blacklisted-pane" type="button" role="tab" aria-controls="blacklisted-pane" aria-selected="false">
+                            Blacklisted <span class="badge bg-danger ms-2">{{ blacklisted_staff | length }}</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="tab-content" id="staffTabsContent">
+                    
+                    <!-- PENDING PANE -->
+                    <div class="tab-pane fade show active" id="pending-pane" role="tabpanel" aria-labelledby="pending-tab" tabindex="0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">Staff ID</th>
+                                        <th class="py-3">Name</th>
+                                        <th class="py-3">Email</th>
+                                        <th class="py-3">Contact</th>
+                                        <th class="py-3">Status</th>
+                                        <th class="px-4 py-3 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for staff in pending_staff %}
+                                        <tr>
+                                            <td class="px-4 py-3 fw-bold">#S{{ "%03d" | format(staff.id) }}</td>
+                                            <td class="fw-semibold">{{ staff.name }}</td>
+                                            <td>{{ staff.email }}</td>
+                                            <td>{{ staff.contact if staff.contact else 'N/A' }}</td>
+                                            <td><span class="badge bg-warning text-dark"><i class="fa-solid fa-spinner fa-spin me-1"></i>Pending</span></td>
+                                            <td class="px-4 py-3 text-end">
+                                                <div class="d-flex justify-content-end gap-2">
+                                                    <form action="{{ url_for('admin.approve_staff', staff_id=staff.id) }}" method="POST">
+                                                        <button type="submit" class="btn btn-sm btn-success px-3"><i class="fa-solid fa-check me-1"></i>Approve</button>
+                                                    </form>
+                                                    <form action="{{ url_for('admin.blacklist_staff', staff_id=staff.id) }}" method="POST">
+                                                        <button type="submit" class="btn btn-sm btn-danger px-3"><i class="fa-solid fa-ban me-1"></i>Reject</button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5 text-muted">
+                                                <i class="fa-regular fa-circle-check fs-1 text-success mb-2"></i>
+                                                <div>No pending staff requests.</div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- APPROVED PANE -->
+                    <div class="tab-pane fade" id="approved-pane" role="tabpanel" aria-labelledby="approved-tab" tabindex="0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">Staff ID</th>
+                                        <th class="py-3">Name</th>
+                                        <th class="py-3">Email</th>
+                                        <th class="py-3">Contact</th>
+                                        <th class="py-3">Assigned Treks</th>
+                                        <th class="px-4 py-3 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for staff in approved_staff %}
+                                        <tr>
+                                            <td class="px-4 py-3 fw-bold">#S{{ "%03d" | format(staff.id) }}</td>
+                                            <td class="fw-semibold">{{ staff.name }}</td>
+                                            <td>{{ staff.email }}</td>
+                                            <td>{{ staff.contact if staff.contact else 'N/A' }}</td>
+                                            <td>
+                                                <span class="badge bg-emerald">{{ staff.assigned_treks | length }} Assigned</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-end">
+                                                <form action="{{ url_for('admin.blacklist_staff', staff_id=staff.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to blacklist this staff member? They will be unassigned from all treks.');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-ban me-1"></i>Blacklist</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-5 text-muted">
+                                                <i class="fa-solid fa-user-slash fs-1 mb-2"></i>
+                                                <div>No approved staff members.</div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- BLACKLISTED PANE -->
+                    <div class="tab-pane fade" id="blacklisted-pane" role="tabpanel" aria-labelledby="blacklisted-tab" tabindex="0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="px-4 py-3">Staff ID</th>
+                                        <th class="py-3">Name</th>
+                                        <th class="py-3">Email</th>
+                                        <th class="py-3">Contact</th>
+                                        <th class="px-4 py-3 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for staff in blacklisted_staff %}
+                                        <tr>
+                                            <td class="px-4 py-3 fw-bold">#S{{ "%03d" | format(staff.id) }}</td>
+                                            <td class="fw-semibold text-danger">{{ staff.name }}</td>
+                                            <td>{{ staff.email }}</td>
+                                            <td>{{ staff.contact if staff.contact else 'N/A' }}</td>
+                                            <td class="px-4 py-3 text-end">
+                                                <form action="{{ url_for('admin.approve_staff', staff_id=staff.id) }}" method="POST">
+                                                    <button type="submit" class="btn btn-sm btn-outline-success"><i class="fa-solid fa-user-check me-1"></i>Approve / Restore</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-5 text-muted">
+                                                <i class="fa-solid fa-shield-halved fs-1 mb-2"></i>
+                                                <div>No blacklisted staff members.</div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

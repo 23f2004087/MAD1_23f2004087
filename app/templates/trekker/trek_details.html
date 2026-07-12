@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trek.name }} - Trek Details{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('trekker.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3"><i class="fa-solid fa-arrow-left me-1"></i>Back to Browse</a>
+    <h2 class="fw-bold"><i class="fa-solid fa-mountain text-success me-2"></i>Trek Details</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Trek Main Information Card -->
+        <div class="card custom-card mb-4 overflow-hidden">
+            <!-- Simulated Banner Image using CSS gradient & icon -->
+            <div class="p-5 text-center text-white d-flex flex-column justify-content-center align-items-center" style="background: linear-gradient(135deg, #0d5c3a 0%, #0f172a 100%); min-height: 200px;">
+                <i class="fa-solid fa-mountain-sun fs-1 text-warning mb-3"></i>
+                <h1 class="fw-extrabold m-0 text-shadow">{{ trek.name }}</h1>
+                <p class="text-white-50 mt-1 mb-0 fs-5"><i class="fa-solid fa-location-dot me-2 text-danger"></i>{{ trek.location }}</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Average Rating in Header context -->
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <h5 class="fw-bold m-0">About the Trek</h5>
+                    {% if trek.reviews %}
+                        <div class="text-warning fs-5 fw-bold"><i class="fa-solid fa-star me-1"></i>{{ trek.average_rating }} <span class="text-secondary small">({{ trek.reviews | length }} ratings)</span></div>
+                    {% else %}
+                        <span class="text-muted small"><i class="fa-regular fa-star me-1"></i>No ratings yet</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-secondary" style="line-height: 1.7; font-size: 1.05rem;">
+                    {{ trek.description if trek.description else "No description available for this trek yet. Adventure awaits! Contact administrator or staff for more information." }}
+                </p>
+                
+                <h5 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-mountain-sun text-success me-2"></i>AllTrails Trail Statistics</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <i class="fa-regular fa-clock text-success fs-4 mb-2"></i>
+                            <div class="text-secondary small">Duration</div>
+                            <div class="fw-bold">{{ trek.duration_days }} Days</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <i class="fa-solid fa-chart-line text-warning fs-4 mb-2"></i>
+                            <div class="text-secondary small">Difficulty</div>
+                            <div class="fw-bold">{{ trek.difficulty }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <i class="fa-solid fa-arrow-trend-up text-primary fs-4 mb-2"></i>
+                            <div class="text-secondary small">Elevation Gain</div>
+                            <div class="fw-bold">{{ trek.elevation_gain_m }}m</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 border rounded-3 bg-light text-center">
+                            <i class="fa-solid fa-route text-danger fs-4 mb-2"></i>
+                            <div class="text-secondary small">Trail Type</div>
+                            <div class="fw-bold">{{ trek.trail_type }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if trek.map_link %}
+                    <div class="mb-4">
+                        <a href="{{ trek.map_link }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-map-location-dot me-2"></i>View Interactive Trail Map (AllTrails link)</a>
+                    </div>
+                {% endif %}
+
+                <!-- Meetup Inspired Social RSVP Section -->
+                <h5 class="fw-bold mt-5 mb-3"><i class="fa-solid fa-users text-success me-2"></i>Who's Going (Meetup RSVPs)</h5>
+                <div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+                    {% for rsvp in rsvps %}
+                        <div class="d-flex align-items-center bg-light border rounded-pill px-3 py-1.5" title="{{ rsvp.user.name }} - {{ rsvp.status }}">
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 28px; height: 28px; font-size: 0.8rem;">
+                                {{ rsvp.user.name[0]|upper }}
+                            </div>
+                            <span class="small fw-semibold text-dark">{{ rsvp.user.name }}</span>
+                        </div>
+                    {% else %}
+                        <span class="text-muted small italic"><i class="fa-regular fa-face-smile me-1"></i>Be the first to RSVP by booking this trek!</span>
+                    {% endfor %}
+                </div>
+
+                <!-- Thrillophilia Reviews & Ratings -->
+                <h5 class="fw-bold mt-5 mb-4 border-top pt-4"><i class="fa-regular fa-comments text-success me-2"></i>Trekkers Reviews ({{ trek.reviews | length }})</h5>
+                <div class="mb-5">
+                    {% for review in trek.reviews %}
+                        <div class="border-bottom pb-4 mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px;">
+                                        {{ review.user.name[0]|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ review.user.name }}</div>
+                                        <div class="text-muted small">{{ review.created_at.strftime('%d %b %Y') }}</div>
+                                    </div>
+                                </div>
+                                <div class="text-warning">
+                                    {% for idx in range(review.rating) %}
+                                        <i class="fa-solid fa-star"></i>
+                                    {% endfor %}
+                                    {% for idx in range(5 - review.rating) %}
+                                        <i class="fa-regular fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-secondary mb-0 italic" style="font-size: 0.95rem;">"{{ review.comment }}"</p>
+                        </div>
+                    {% else %}
+                        <p class="text-muted small italic py-2">No reviews left for this trek yet.</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Write a review form -->
+                {% if has_booked_record %}
+                    <div class="card bg-light border-0 p-4 rounded-3">
+                        <h6 class="fw-bold mb-3"><i class="fa-regular fa-pen-to-square text-success me-2"></i>Share Your Experience</h6>
+                        <form action="{{ url_for('trekker.add_review', trek_id=trek.id) }}" method="POST">
+                            <div class="mb-3">
+                                <label for="rating" class="form-label fw-semibold small text-secondary">Rating Stars</label>
+                                <select name="rating" id="rating" class="form-select w-auto" required>
+                                    <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                                    <option value="4">⭐⭐⭐⭐ (Good)</option>
+                                    <option value="3">⭐⭐⭐ (Average)</option>
+                                    <option value="2">⭐⭐ (Fair)</option>
+                                    <option value="1">⭐ (Poor)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="comment" class="form-label fw-semibold small text-secondary">Comments</label>
+                                <textarea name="comment" id="comment" rows="3" class="form-control" placeholder="Share tips about the trail condition, difficulty details, packing recommendation, or guides..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-primary-custom px-4"><i class="fa-solid fa-paper-plane me-2"></i>Submit Review</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Booking & Actions Box -->
+        <div class="card custom-card shadow-sm border-0 mb-4">
+            <div class="card-header custom-card-header bg-white">
+                <h5 class="m-0 fw-bold"><i class="fa-regular fa-calendar-check text-secondary me-2"></i>Availability & Booking</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <div class="text-secondary small mb-1">Trek Schedule Dates</div>
+                    <div class="fw-bold fs-5 text-success"><i class="fa-regular fa-calendar me-2"></i>{{ trek.start_date.strftime('%d %b %Y') }}</div>
+                    <div class="text-secondary small ps-4">to</div>
+                    <div class="fw-bold fs-5 text-success"><i class="fa-regular fa-calendar me-2"></i>{{ trek.end_date.strftime('%d %b %Y') }}</div>
+                </div>
+                
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center my-3">
+                    <div>
+                        <div class="text-secondary small">Available Slots</div>
+                        <div class="fw-bold fs-4">{{ trek.available_slots }} <span class="text-muted fs-6">/ {{ trek.total_slots }}</span></div>
+                    </div>
+                        {% if trek.status == 'Open' %}
+                            <span class="badge bg-success py-2 px-3"><i class="fa-solid fa-door-open me-1"></i>Open</span>
+                        {% elif trek.status == 'Closed' %}
+                            <span class="badge bg-danger py-2 px-3"><i class="fa-solid fa-door-closed me-1"></i>Closed</span>
+                        {% elif trek.status == 'Completed' %}
+                            <span class="badge bg-secondary py-2 px-3"><i class="fa-solid fa-flag-checkered me-1"></i>Completed</span>
+                        {% elif trek.status == 'Started' %}
+                            <span class="badge bg-primary py-2 px-3"><i class="fa-solid fa-person-walking-luggage me-1"></i>Started</span>
+                        {% else %}
+                            <span class="badge bg-info text-dark py-2 px-3"><i class="fa-solid fa-clock me-1"></i>{{ trek.status }}</span>
+                        {% endif %}
+                </div>
+
+                <hr class="mb-4">
+
+                {% if already_booked %}
+                    <div class="alert alert-info border-0 text-center mb-0 py-3">
+                        <i class="fa-solid fa-circle-check fs-4 text-info mb-2 d-block"></i>
+                        <strong>You're Booked!</strong>
+                        <div class="small text-secondary mt-1">You have already secured a slot for this trek.</div>
+                    </div>
+                {% elif trek.status != 'Open' %}
+                    <div class="alert alert-warning border-0 text-center mb-0 py-3">
+                        <i class="fa-solid fa-circle-xmark fs-4 text-warning mb-2 d-block"></i>
+                        <strong>Bookings Closed</strong>
+                        <div class="small text-secondary mt-1">This trek is not open for bookings at the moment.</div>
+                    </div>
+                {% elif trek.available_slots <= 0 %}
+                    <div class="alert alert-danger border-0 text-center mb-0 py-3">
+                        <i class="fa-solid fa-circle-exclamation fs-4 text-danger mb-2 d-block"></i>
+                        <strong>Fully Booked!</strong>
+                        <div class="small text-secondary mt-1">No spots left. Keep checking for cancellations!</div>
+                    </div>
+                {% else %}
+                    <form action="{{ url_for('trekker.book_trek', trek_id=trek.id) }}" method="POST">
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 rounded-3 fw-bold"><i class="fa-solid fa-ticket-check me-2"></i>Book Trek Now</button>
+                    </form>
+                    {% if trek.available_slots <= 3 %}
+                        <div class="text-center mt-2">
+                            <span class="badge pulse-badge rounded-pill py-1 px-3">Hurry, only {{ trek.available_slots }} slots remaining!</span>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Guide info -->
+        <div class="card custom-card bg-light border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-user-shield text-success me-2"></i>Trek Staff Guide</h5>
+                {% if trek.staff %}
+                    <div class="d-flex align-items-center">
+                        <i class="fa-regular fa-circle-user fs-1 text-secondary me-3"></i>
+                        <div>
+                            <div class="fw-bold">{{ trek.staff.name }}</div>
+                            <div class="text-secondary small"><i class="fa-solid fa-phone me-1"></i>{{ trek.staff.contact if trek.staff.contact else 'N/A' }}</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-muted small italic"><i class="fa-solid fa-user-slash me-1"></i>Guide not assigned yet. Check back soon!</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

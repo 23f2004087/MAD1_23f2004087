@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold"><i class="fa-solid fa-id-card text-success me-2"></i>My Profile</h2>
+    <p class="text-secondary">View and update your personal credentials and contact settings.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card custom-card">
+            <div class="card-header custom-card-header bg-white">
+                <h5 class="m-0 fw-bold"><i class="fa-regular fa-pen-to-square text-secondary me-2"></i>Edit Profile Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('trekker.profile') }}" method="POST">
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">Full Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-user text-secondary"></i></span>
+                            <input type="text" class="form-control" id="name" name="name" required value="{{ current_user.name }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-regular fa-envelope text-secondary"></i></span>
+                            <input type="email" class="form-control" id="email" value="{{ current_user.email }}" readonly disabled>
+                        </div>
+                        <div class="form-text text-muted">Email address cannot be changed. Contact admin for assistance.</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="contact" class="form-label fw-semibold">Contact / Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-phone text-secondary"></i></span>
+                            <input type="text" class="form-control" id="contact" name="contact" value="{{ current_user.contact if current_user.contact else '' }}" placeholder="9876543210">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-custom px-4 py-2"><i class="fa-solid fa-floppy-disk me-2"></i>Update Profile</button>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mt-4 mt-lg-0">
+        <div class="card custom-card bg-light border-0 shadow-sm p-4 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+            <i class="fa-regular fa-id-badge text-success mb-3" style="font-size: 5rem;"></i>
+            <h4 class="fw-bold">{{ current_user.name }}</h4>
+            <p class="text-secondary small mb-1">{{ current_user.email }}</p>
+            <span class="badge bg-emerald px-3 py-1.5 text-uppercase mt-2">{{ current_user.role }}</span>
+            <div class="text-muted small mt-4">
+                Joined: {{ current_user.created_at.strftime('%d %B %Y') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
