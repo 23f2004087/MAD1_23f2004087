@@ -22,11 +22,13 @@ def create_app(config_class=Config):
     from app.admin.routes import admin_bp
     from app.staff.routes import staff_bp
     from app.trekker.routes import trekker_bp
+    from app.api.routes import api_bp
     
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
     app.register_blueprint(staff_bp, url_prefix='/staff')
     app.register_blueprint(trekker_bp, url_prefix='/trekker')
+    app.register_blueprint(api_bp, url_prefix='/api')
     
     # Root redirect
     @app.route('/')
